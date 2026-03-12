@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "634400517158",
+    "project_id": "petzon-30e50",
+    "storage_bucket": "petzon-30e50.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:634400517158:android:eab89a7cdef3f37c774ae7",
+        "android_client_info": {
+          "package_name": "com.example.petzon"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "634400517158-8r47qp0eqb5fg98me2hmvrca1pvlrnof.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.petzon",
+            "certificate_hash": "6a827b119e9b046fc317c5d122fd20520d8d89fa"
+          }
+        },
+        {
+          "client_id": "634400517158-f6jc7bo25r0erdc2netr5qpq8sudqqdu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfUIL9OyWzOy1qtia1-kuVY3F5EaElAWA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "634400517158-f6jc7bo25r0erdc2netr5qpq8sudqqdu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "634400517158-ek0elonovguu9p4sauaai8omgas0m1g5.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.petzon"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

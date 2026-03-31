@@ -4,7 +4,11 @@ import 'package:country_picker/country_picker.dart';
 import 'package:fetch_mobile_numbers/fetch_mobile_numbers.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:petzon/basicpages/onbard/controller/post/controller.dart';
+import 'package:petzon/basicpages/onbard/controller/post/models/error.dart';
+import 'package:petzon/basicpages/onbard/controller/post/models/login.dart';
 import 'package:petzon/firebase/phone_otp_verification.dart';
 import 'package:petzon/firebase/phonnumber_auth.dart';
 import 'package:petzon/statemanagemnt/lang_contoller.dart';
@@ -27,60 +31,84 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController _mobileController = TextEditingController();
   final languageController = Get.find<LanguageController>();
-  final PhoneAuthController authController = Get.put(PhoneAuthController());
-  final PhoneAuthController getauthController = Get.find<PhoneAuthController>();
+  // final PhoneAuthController authController = Get.put(PhoneAuthController());
+  // final PhoneAuthController getauthController = Get.find<PhoneAuthController>();
+  final AuthController authController = Get.put(AuthController());
 
+
+
+  String? fcmToken;
   String _selectedCountryCode = "+91";
   String _selectedCountryFlag = "🇮🇳";
+  String _selectedCountryCodeName = "in";
   List<SimCard> _simCards = [];
   bool _isLoading = false;
 
   Future<void> _sendOTP() async {
-    debugPrint('start sent otp');
+  debugPrint('start send otp');
+String countryCode = _selectedCountryCode.replaceAll('+', '');
+print('------------------------------------');
+print(countryCode);
+  final request = LoginRequestModel(
+    mobile: _mobileController.text,
+    ccode: countryCode,
+    geo: _selectedCountryCodeName.toLowerCase(),
+    deviceId: '12222',
+    fcmToken: fcmToken ?? "",
+  );
 
-    await authController.verifyPhoneNumber(
-      "${_selectedCountryCode}${_mobileController.text}",
+  final result = await authController.authfuntion(request, "sendotp");
+
+  if (result is LoginResponseModel) {
+    debugPrint("OTP sent success");
+
+    Snack().showOtpSuccessSnackbar(
+      languageController.selectedLanguage.value == "arabic"
+          ? "نجاح"
+          : "Success",
+      languageController.selectedLanguage.value == "arabic"
+          ? "تم إرسال رمز التحقق بنجاح!"
+          : "OTP Sent Successfully!",
     );
 
-    if (getauthController.isOtpSentSuccess.value == 'true') {
-      debugPrint('get back wowwww');
-
-      Snack().showOtpSuccessSnackbar(
-        languageController.selectedLanguage.value == "arabic"
-            ? "نجاح"
-            : "Success",
-        languageController.selectedLanguage.value == "arabic"
-            ? "تم إرسال رمز التحقق بنجاح!"
-            : "OTP Sent Successfully!",
-      );
-
-      Get.to(
-        () => PhoneOTPVerification(
-          verificationId: authController.verificationId.value,
-          phoneNumber: "${_selectedCountryCode}${_mobileController.text}",
-        ),
-      );
-    } else if (getauthController.isOtpSentSuccess.value == 'false') {
-      Snack().showFailedSnackbar(
-        languageController.selectedLanguage.value == "arabic"
-            ? "فشل"
-            : "Failed",
-        languageController.selectedLanguage.value == "arabic"
-            ? "رقم الهاتف صالح!"
-            : "OTP Sent Failed!",
-      );
-    }
+    Get.to(
+      () => PhoneOTPVerification(
+         ccode: countryCode, 
+          deviceId: '12222',
+          phoneNumber: _mobileController.text,
+          geo: _selectedCountryCodeName.toLowerCase(),
+          )
+    );
   }
+
+  else if (result is ErrorModel) {
+    Snack().showFailedSnackbar(
+      languageController.selectedLanguage.value == "arabic"
+          ? "فشل"
+          : "Failed",
+      result.message ?? "Something went wrong",
+    );
+  }
+}
+
 
   @override
   void initState() {
     super.initState();
+    _getFCMToken();
     _initSimData();
+  }
+
+  Future<void> _getFCMToken() async {
+    final storage = GetStorage();
+     fcmToken = storage.read('fcm_token');
   }
 
   /// Request permissions and fetch SIM cards
   Future<void> _initSimData() async {
     setState(() => _isLoading = true);
+    final storage = GetStorage();
+    String? fcmToken = storage.read('fcm_token');
 
     try {
       Map<Permission, PermissionStatus> statuses = await [
@@ -102,12 +130,12 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _fetchSims() async {
     try {
       final fetchMobileNumbers = FetchMobileNumbers();
-      List<SimCard>? sims = await fetchMobileNumbers.getMobileNumbers();
+      List<SimCard> sims = await fetchMobileNumbers.getMobileNumbers();
 
       if (!mounted) return;
 
       setState(() {
-        _simCards = sims ?? [];
+        _simCards = sims;
       });
     } on PlatformException catch (e) {
       debugPrint("Platform Exception: $e");
@@ -188,12 +216,12 @@ class _LoginPageState extends State<LoginPage> {
                 Row(
                   children: [
                     _buildCountryPicker(),
-                    const SizedBox(width: 12),
+                    SizedBox(width: AppPadding.ten(context)),
                     Expanded(child: _buildNumberInput(isArabic)),
                   ],
                 ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: AppPadding.ten(context)),
 
                 Obx(() {
                   bool isLoading = authController.isLoading.value;
@@ -271,7 +299,7 @@ class _LoginPageState extends State<LoginPage> {
       child: Row(
         children: [
           const Icon(Icons.info_outline, color: Colors.amber, size: 20),
-          const SizedBox(width: 10),
+          SizedBox(width: AppPadding.ten(context)),
           Expanded(
             child: Text(
               isArabic
@@ -289,10 +317,13 @@ class _LoginPageState extends State<LoginPage> {
     return InkWell(
       onTap: () => showCountryPicker(
         context: context,
-        onSelect: (c) => setState(() {
-          _selectedCountryCode = "+${c.phoneCode}";
-          _selectedCountryFlag = c.flagEmoji;
-        }),
+      onSelect: (c) => setState(() {
+  debugPrint("Country Selected: ${c.name}");
+  _selectedCountryCode = "+${c.phoneCode}";
+  _selectedCountryFlag = c.flagEmoji;
+  _selectedCountryCodeName = c.countryCode.toLowerCase();
+  print(_selectedCountryCodeName);
+}),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),

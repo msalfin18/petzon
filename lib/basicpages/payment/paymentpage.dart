@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:petzon/utils/snackbar/snack.dart';
 
 class PaymentPage extends StatefulWidget {
   final Razorpay? razorpay;
@@ -30,10 +31,11 @@ class _PaymentPageState extends State<PaymentPage> {
   }
 
   void _showSnackBar(String message, {Color? backgroundColor}) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: backgroundColor),
-    );
+    if (backgroundColor == Colors.green) {
+      Snack().showOtpSuccessSnackbar("Success", message);
+    } else {
+      Snack().showFailedSnackbar("Notice", message);
+    }
   }
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) {

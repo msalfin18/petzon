@@ -10,6 +10,7 @@ class Globalcontainer extends StatelessWidget {
   Color? bgcolor;
   Color? bordercolor;
   TextStyle? textstyle;
+  bool isShadow;
 
   Globalcontainer({
     super.key,
@@ -20,6 +21,7 @@ class Globalcontainer extends StatelessWidget {
     this.child,
     this.width,
     this.textstyle,
+    required this.isShadow,
   });
 
   @override
@@ -31,6 +33,15 @@ class Globalcontainer extends StatelessWidget {
         color: bgcolor ?? Colors.white,
         border: Border.all(color: bordercolor ?? AppColors.secondaryColor),
         borderRadius: BorderRadius ?? AppCurves.small(context),
+       
+     boxShadow: isShadow ? [
+      BoxShadow(
+        color: Colors.black.withOpacity(0.2),
+        blurRadius: 1,
+        spreadRadius: 2,
+        offset: Offset(0, 0), // important → center shadow (all sides)
+      ),
+    ] : [],
       ),
       child: child ?? Text(""),
     );

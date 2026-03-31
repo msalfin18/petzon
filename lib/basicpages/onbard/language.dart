@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:petzon/basicpages/onbard/onboard.dart';
 import 'package:petzon/statemanagemnt/lang_contoller.dart';
 import 'package:petzon/statemanagemnt/onboard_controller.dart';
@@ -7,6 +8,7 @@ import 'package:petzon/utils/font_styles/fontstyle.dart';
 import 'package:petzon/utils/theme/app_colors.dart';
 import 'package:petzon/utils/theme/app_curves.dart';
 import 'package:petzon/utils/theme/app_padding.dart';
+import 'package:petzon/utils/theme/app_size.dart';
 import 'package:petzon/utils/widgets/outlinedbutton.dart';
 
 class Language extends StatelessWidget {
@@ -28,6 +30,9 @@ class Language extends StatelessWidget {
   ];
 
   final RxString selectedCountry = "".obs;
+
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -73,8 +78,8 @@ class Language extends StatelessWidget {
                       children: [
                         Image.asset(
                           'asset/imges/eng.png',
-                          height: 40,
-                          width: 40,
+                          height: AppSize.forty(context),
+                          width: AppSize.forty(context),
                         ),
                         SizedBox(width: AppPadding.ten(context)),
                         Text(
@@ -110,8 +115,8 @@ class Language extends StatelessWidget {
                       children: [
                         Image.asset(
                           'asset/imges/arabic.png',
-                          height: 40,
-                          width: 40,
+                          height: AppSize.forty(context),
+                          width: AppSize.forty(context),
                         ),
                         SizedBox(width: AppPadding.ten(context)),
                         Text(
@@ -199,8 +204,8 @@ class Language extends StatelessWidget {
                                 children: [
                                   Image.asset(
                                     countryImgs[index],
-                                    height: 40,
-                                    width: 40,
+                                    height: AppSize.forty(context),
+                                    width: AppSize.forty(context),
                                   ),
                                   SizedBox(width: AppPadding.ten(context)),
                                   Text(
@@ -247,7 +252,9 @@ class Language extends StatelessWidget {
             onPressed: (languageSelected && countrySelected)
                 ? () {
                     onboardController.setviewlang(true);
-                    Get.to(() => OnboardPage());
+                    GetStorage().write('language_selected', true);
+                    GetStorage().write('country', selectedCountry.value);
+                    Get.offAll(() => const OnboardPage());
                   }
                 : null,
             child: Padding(

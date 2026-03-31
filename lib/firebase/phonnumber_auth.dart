@@ -31,14 +31,14 @@ class PhoneAuthController extends GetxController {
           await _auth.signInWithCredential(credential);
           isLoading.value = false;
           isOtpSentSuccess.value = 'true';
-          Get.snackbar("Success", "Authenticated successfully");
+          Snack().showOtpSuccessSnackbar("Success", "Authenticated successfully");
         },
 
         verificationFailed: (FirebaseAuthException e) {
           print(e);
           isLoading.value = false;
           isOtpSentSuccess.value = 'false';
-          Get.snackbar("Error", e.message ?? "Verification failed");
+          Snack().showFailedSnackbar("Error", e.message ?? "Verification failed");
         },
 
         codeSent: (String verId, int? resendToken) {
@@ -47,12 +47,12 @@ class PhoneAuthController extends GetxController {
           isOtpSentSuccess.value = 'true';
           isLoading.value = false;
 
-          Get.to(
-            () => PhoneOTPVerification(
-              verificationId: verId,
-              phoneNumber: phoneNumber.value,
-            ),
-          );
+          // Get.to(
+          //   () => PhoneOTPVerification(
+          //     verificationId: verId,
+          //     phoneNumber: phoneNumber.value,
+          //   ),
+          // );
         },
 
         codeAutoRetrievalTimeout: (String verId) {
@@ -64,7 +64,7 @@ class PhoneAuthController extends GetxController {
       isLoading.value = false;
       errorE.value = e.toString();
       isOtpSentSuccess.value = 'false';
-      Get.snackbar("Error", "Something went wrong");
+      Snack().showFailedSnackbar("Error", "Something went wrong");
     }
   }
 
@@ -79,19 +79,19 @@ class PhoneAuthController extends GetxController {
           await _auth.signInWithCredential(credential);
           isLoading.value = false;
           isresendSuccess.value = 'true';
-          Get.snackbar("Success", "Authenticated successfully");
+          Snack().showOtpSuccessSnackbar("Success", "Authenticated successfully");
         },
         verificationFailed: (FirebaseAuthException e) {
           isLoading.value = false;
           isresendSuccess.value = 'false';
-          // Get.snackbar("Error", e.message ?? "Verification failed");
+          // Snack().showFailedSnackbar("Error", e.message ?? "Verification failed");
         },
         codeSent: (String verId, int? resendToken) {
           verificationId.value = verId;
           _resendToken = resendToken;
           isLoading.value = false;
           isresendSuccess.value = 'true';
-          // Get.snackbar("Success", "Code resent successfully");
+          // Snack().showOtpSuccessSnackbar("Success", "Code resent successfully");
         },
         codeAutoRetrievalTimeout: (String verId) {
           verificationId.value = verId;
@@ -101,7 +101,7 @@ class PhoneAuthController extends GetxController {
     } catch (e) {
       isLoading.value = false;
       isresendSuccess.value = 'false';
-      Get.snackbar("Error", "Failed to resend code");
+      Snack().showFailedSnackbar("Error", "Failed to resend code");
     }
   }
 
@@ -120,7 +120,7 @@ class PhoneAuthController extends GetxController {
 
       isverifySuccess.value = 'true';
 
-      // Get.snackbar("Success", "Authenticated successfully");
+      // Snack().showOtpSuccessSnackbar("Success", "Authenticated successfully");
 
       // Navigate to home page after login
       // Get.offAll(() => const HomebottomBar());

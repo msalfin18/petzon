@@ -1,7 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:petzon/basicpages/bottombar/bottom_bar.dart';
 import 'package:petzon/basicpages/email_verification.dart';
+import 'package:petzon/basicpages/onbard/controller/post/controller.dart';
+import 'package:petzon/basicpages/onbard/controller/post/models/error.dart';
+import 'package:petzon/basicpages/onbard/controller/post/models/login.dart';
+import 'package:petzon/basicpages/onbard/controller/post/models/verifyotp.dart' show VerifyOtpRequestModel, VerifyOtpResponseModel;
 import 'package:petzon/ecommerce/controller/post/contoller.dart';
 import 'package:petzon/firebase/phonnumber_auth.dart';
 import 'package:petzon/statemanagemnt/lang_contoller.dart';
@@ -11,15 +17,22 @@ import 'package:petzon/utils/theme/app_colors.dart';
 import 'package:petzon/utils/theme/app_curves.dart';
 import 'package:petzon/utils/theme/app_padding.dart';
 import 'package:petzon/utils/widgets/button.dart';
+import 'package:petzon/vetpms/views/recent_visit.dart';
+import 'package:petzon/vetpms/views/vet_hom.dart';
 
 class PhoneOTPVerification extends StatefulWidget {
-  final String verificationId;
+  final String ccode;
+  final String deviceId;
   final String phoneNumber;
+  final String geo;
 
   const PhoneOTPVerification({
     super.key,
-    required this.verificationId,
+
+    required this.ccode,
+    required this.deviceId,
     required this.phoneNumber,
+    required this.geo,
   });
 
   @override
@@ -29,13 +42,16 @@ class PhoneOTPVerification extends StatefulWidget {
 class _PhoneOTPVerificationState extends State<PhoneOTPVerification> {
   final ApiController controller = Get.find<ApiController>();
   final LanguageController languageController = Get.find<LanguageController>();
-  final PhoneAuthController getauthController = Get.find<PhoneAuthController>();
-  final PhoneAuthController authController = Get.put(PhoneAuthController());
+  // final PhoneAuthController getauthController = Get.find<PhoneAuthController>();
+  // final PhoneAuthController authController = Get.put(PhoneAuthController());
+    final AuthController authController = Get.put(AuthController());
+
 
   bool get isArabic => languageController.selectedLanguage.value == "arabic";
 
   int _secondsRemaining = 30;
   Timer? _timer;
+  String? fcmToken;
 
   final List<TextEditingController> _controllers = List.generate(
     6,
@@ -43,6 +59,8 @@ class _PhoneOTPVerificationState extends State<PhoneOTPVerification> {
   );
 
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+
+
 
   void startCountdown() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -54,11 +72,20 @@ class _PhoneOTPVerificationState extends State<PhoneOTPVerification> {
     });
   }
 
+
+
   @override
   void initState() {
     super.initState();
     startCountdown();
+    _getFCMToken();
   }
+
+    Future<void> _getFCMToken() async {
+    final storage = GetStorage();
+     fcmToken = storage.read('fcm_token');
+  }
+
 
   @override
   void dispose() {
@@ -76,53 +103,101 @@ class _PhoneOTPVerificationState extends State<PhoneOTPVerification> {
     return '00:${seconds.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _verifyOTP() async {
-    String otp = _controllers.map((e) => e.text).join();
+Future<void> _verifyOTP() async {
+  final otp = _controllers.map((e) => e.text).join();
 
-    await getauthController.signInWithOTP(otp);
+  print('--------------cc----------------------');
+  print(widget.ccode);
 
-    if (getauthController.isverifySuccess.value == 'true') {
-      Snack().showOtpSuccessSnackbar(
-        isArabic ? "نجاح" : "Success",
-        isArabic ? "تم التحقق من الرمز بنجاح!" : "OTP Verified Successfully!",
-      );
+  final request = VerifyOtpRequestModel(
+    mobile: widget.phoneNumber,
+    ccode: widget.ccode,
+    deviceId: widget.deviceId,
+    otp: otp,
+    geo: widget.geo,
+  );
 
-      Get.to(() => EmailVerificationPage());
-    } else if (getauthController.isverifySuccess.value == 'false') {
-      Snack().showFailedSnackbar(
-        isArabic ? "خطأ" : "OTP Verification Failed",
-        getauthController.errorE.value,
-      );
+
+  GetStorage storage = GetStorage();
+  storage.write("deviceId", widget.deviceId);
+  // storage.write("countryCode", widget.ccode);
+  storage.write("geo", widget.geo);
+
+  final result = await authController.authfuntion(request, "verifyotp");
+
+  print(result);
+
+  if (result is VerifyOtpResponseModel) {
+    debugPrint("OTP Verified Success");
+
+
+
+    Snack().showOtpSuccessSnackbar(
+      languageController.selectedLanguage.value == "arabic"
+          ? "نجاح"
+          : "Success",
+      languageController.selectedLanguage.value == "arabic"
+          ? "تم التحقق من رمز التحقق بنجاح!"
+          : "OTP Verified Successfully!",
+    );
+
+    if (result.token != null) {
+      GetStorage().write('user_token', result.token);
+    } else {
+      GetStorage().write('user_token', 'logged_in');
     }
+
+    Get.offAll(() =>  HomebottomBar());
   }
 
-  Future<void> _resendOTP() async {
-    debugPrint('start sent otp');
-
-    await authController.resendPhoneNumber(widget.phoneNumber);
-
-    if (authController.isresendSuccess.value == 'true') {
-      debugPrint('get back wowwww');
-
-      Snack().showOtpSuccessSnackbar(
-        languageController.selectedLanguage.value == "arabic"
-            ? "نجاح"
-            : "Success",
-        languageController.selectedLanguage.value == "arabic"
-            ? "تم إرسال رمز التحقق بنجاح!"
-            : "OTP Sent Successfully!",
-      );
-    } else if (authController.isresendSuccess.value == 'false') {
-      Snack().showFailedSnackbar(
-        languageController.selectedLanguage.value == "arabic"
-            ? "فشل"
-            : "Failed",
-        languageController.selectedLanguage.value == "arabic"
-            ? "رقم الهاتف صالح!"
-            : "OTP Sent Failed!",
-      );
-    }
+  else if (result is ErrorModel) {
+    Snack().showFailedSnackbar(
+      languageController.selectedLanguage.value == "arabic"
+          ? "فشل"
+          : "Failed",
+      result.message ?? "Something went wrong",
+    );
   }
+}
+
+
+Future<void> _resendOTP() async {
+  debugPrint('start resend otp');
+
+  final request = LoginRequestModel(
+    mobile: widget.phoneNumber,
+    ccode: widget.ccode,
+    geo: widget.geo,
+    deviceId: widget.deviceId,
+    fcmToken: fcmToken ?? "",
+  );
+
+  final result = await authController.authfuntion(request, "sendotp");
+
+  if (result is LoginResponseModel) {
+    debugPrint("OTP resent success");
+
+    Snack().showOtpSuccessSnackbar(
+      languageController.selectedLanguage.value == "arabic"
+          ? "نجاح"
+          : "Success",
+      languageController.selectedLanguage.value == "arabic"
+          ? "تم إرسال رمز التحقق بنجاح!"
+          : "OTP Sent Successfully!",
+    );
+  }
+
+  else if (result is ErrorModel) {
+    Snack().showFailedSnackbar(
+      languageController.selectedLanguage.value == "arabic"
+          ? "فشل"
+          : "Failed",
+      result.message ?? "Something went wrong",
+    );
+  }
+}
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +288,7 @@ class _PhoneOTPVerificationState extends State<PhoneOTPVerification> {
 
                   /// VERIFY BUTTON
                   Obx(() {
-                    if (getauthController.isLoading.value) {
+                    if (authController.isLoading.value) {
                       return const CircularProgressIndicator();
                     }
 
@@ -281,3 +356,5 @@ class _PhoneOTPVerificationState extends State<PhoneOTPVerification> {
     });
   }
 }
+
+

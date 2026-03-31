@@ -9,6 +9,9 @@ import 'package:petzon/statemanagemnt/location_controler.dart';
 import 'package:petzon/statemanagemnt/onboard_controller.dart';
 import 'package:petzon/utils/theme/app_colors.dart';
 import 'package:petzon/utils/theme/app_padding.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:petzon/basicpages/bottombar/bottom_bar.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -24,7 +27,27 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
+    _initFCMToken();
     _getLocationAndNavigate();
+  }
+
+  Future<void> _initFCMToken() async {
+    try {
+      final storage = GetStorage();
+      
+      String? token = await FirebaseMessaging.instance.getToken();
+      if (token != null) {
+        print("FCM Token: $token");
+        await storage.write('fcm_token', token);
+      }
+
+      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+        print("FCM Token Refreshed: $newToken");
+        await storage.write('fcm_token', newToken);
+      });
+    } catch (e) {
+      print("Error fetching FCM token: $e");
+    }
   }
 
   Future<void> _getLocationAndNavigate() async {
@@ -90,14 +113,23 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   void _goToNext() {
-    // if (!onboardController.viewlang.value) {
-    Get.offAll(() => Language());
-    // }
-    // else if (!onboardController.viewOnboard.value) {
-    //   Get.offAll(() => OnboardPage());
-    // } else {
-    //   Get.offAll(() => LoginPage());
-    // }
+    final storage = GetStorage();
+    bool? onboardingDone = storage.read<bool>('onboarding_done');
+    bool? languageSelected = storage.read<bool>('language_selected');
+    String? userToken = storage.read<String>('user_token');
+
+     if (languageSelected == null || languageSelected == false) {
+      print("languageSelected: $languageSelected");
+      Get.offAll(() => Language());
+    } else if (onboardingDone == null || onboardingDone == false) {
+      print("onboardingDone: $onboardingDone");
+      Get.offAll(() => const OnboardPage());
+    }else if (userToken == null || userToken.isEmpty) {
+      print("userToken: $userToken");
+      Get.offAll(() => const LoginPage());
+    } else {
+      Get.offAll(() => HomebottomBar());
+    }
   }
 
   @override

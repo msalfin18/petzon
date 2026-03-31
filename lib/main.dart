@@ -7,15 +7,19 @@ import 'package:petzon/basicpages/payment/paymentpage.dart';
 import 'package:petzon/basicpages/splash.dart';
 import 'package:petzon/ecommerce/controller/post/contoller.dart';
 import 'package:petzon/firebase/login.dart';
+import 'package:petzon/firebase/phone_otp_verification.dart';
 import 'package:petzon/statemanagemnt/lang_contoller.dart';
 import 'package:petzon/statemanagemnt/onboard_controller.dart';
+import 'package:petzon/utils/app_notications/local_notificatio.dart';
 import 'package:petzon/utils/theme/app_colors.dart';
 import 'package:petzon/utils/theme/app_curves.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:petzon/vetpms/views/recent_visit.dart';
 import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.init();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await GetStorage.init();
   runApp(const MyApp());
@@ -103,7 +107,7 @@ class MyApp extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: AppCurves.small(context)),
         ),
       ),
-      home: HomebottomBar(),
+      home: SplashPage()
     );
   }
 }

@@ -9,6 +9,7 @@ class AppFontSizes {
   }
 
   static double xs(BuildContext context) => 10 * _scale(context);
+  static double twelve(BuildContext context) => 12 * _scale(context);
   static double s(BuildContext context) => 14 * _scale(context);
   static double m(BuildContext context) => 16 * _scale(context);
   static double l(BuildContext context) => 18 * _scale(context);

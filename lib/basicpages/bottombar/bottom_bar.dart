@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:petzon/basicpages/home.dart';
 import 'package:petzon/basicpages/profilepage.dart';
 import 'package:petzon/ecommerce/views/e_com_home.dart';
-import 'package:petzon/petparent/views/vet_hom.dart';
+import 'package:petzon/vetpms/views/vet_hom.dart';
 import 'package:petzon/utils/theme/app_colors.dart';
 import 'package:petzon/utils/theme/app_curves.dart';
 import 'package:petzon/utils/theme/app_icon.dart';

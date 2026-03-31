@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:petzon/firebase/login.dart';
 import 'package:petzon/basicpages/splash.dart';
 import 'package:petzon/statemanagemnt/lang_contoller.dart';
@@ -86,7 +87,8 @@ class _OnboardPageState extends State<OnboardPage> {
               ),
               onPressed: () {
                 onboardController.setviewOnboard(true);
-                Get.to(() => LoginPage());
+                GetStorage().write('onboarding_done', true);
+                Get.offAll(() => const LoginPage());
               },
               child: Padding(
                 padding: EdgeInsets.all(AppPadding.medium(context)),

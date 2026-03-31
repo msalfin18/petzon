@@ -8,7 +8,7 @@ class AppPadding {
     return screenWidth / baseWidth;
   }
 
-  static double extraSmall(BuildContext context) => 4 * _scale(context);
+  static double extraSmall(BuildContext context) => 6 * _scale(context);
   static double small(BuildContext context) => 8 * _scale(context);
   static double ten(BuildContext context) => 10 * _scale(context);
   static double medium(BuildContext context) => 16 * _scale(context);

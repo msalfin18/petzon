@@ -4,12 +4,19 @@ import 'package:petzon/utils/theme/app_colors.dart';
 import 'package:petzon/utils/theme/app_font_sizes.dart';
 
 class AppFontStyle {
-  static TextStyle xsmalltextstyle(BuildContext context) => GoogleFonts.inter(
+  static TextStyle xsmalltextstyle(BuildContext context , Color color) => GoogleFonts.inter(
     fontSize: AppFontSizes.xs(context),
     fontWeight: FontWeight.w500,
-    color: AppColors.primaryColor,
+    color: color ,
   );
 
+  static TextStyle twelvesmalltextstyle(BuildContext context, Color color) =>
+      GoogleFonts.inter(
+        fontSize: AppFontSizes.twelve(context),
+        fontWeight: FontWeight.w500,
+        color: color,
+      );
+  
   static TextStyle smalltextstyle(BuildContext context, Color color) =>
       GoogleFonts.inter(
         fontSize: AppFontSizes.s(context),

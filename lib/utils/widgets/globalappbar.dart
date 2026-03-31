@@ -10,6 +10,7 @@ import 'package:petzon/utils/theme/app_size.dart';
 import 'package:petzon/utils/widgets/globalcontainer.dart';
 import 'package:petzon/utils/widgets/support_container.dart';
 import 'package:url_launcher/link.dart';
+import 'package:petzon/utils/snackbar/snack.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io' show Platform;
 
@@ -117,7 +118,6 @@ class GlobalAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
 
-                    _buildRaiseTicketSection(context),
 
                     Divider(color: AppColors.borderLight, thickness: 2),
 
@@ -251,72 +251,6 @@ class GlobalAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  // Build raise ticket section
-  Widget _buildRaiseTicketSection(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(AppPadding.small(context)),
-      child: GestureDetector(
-        onTap: () {
-          Navigator.pop(context);
-          _showRaiseTicketDialog(context);
-        },
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: AppCurves.small(context),
-            border: Border.all(color: AppColors.borderLight),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(AppPadding.medium(context)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Icon(Icons.confirmation_num_rounded, color: Colors.black),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Raise a Ticket',
-                              style: AppFontStyle.mediumtextstyle(
-                                context,
-                                AppColors.primaryColor,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              "Tell us your concern, we'll get back to you ASAP",
-                              style: AppFontStyle.smalltextstyle(
-                                context,
-                                AppColors.greyColor,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 2,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: AppColors.greyColor,
-                  size: AppIconSize.small(context),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   // ========== URL Launcher Methods ==========
 
@@ -377,13 +311,7 @@ class GlobalAppBar extends StatelessWidget implements PreferredSizeWidget {
   // Copy phone number
   void _copyPhoneNumber(BuildContext context, String phoneNumber) {
     Clipboard.setData(ClipboardData(text: phoneNumber));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("Copied to clipboard: $phoneNumber"),
-        duration: const Duration(seconds: 2),
-        backgroundColor: Colors.green,
-      ),
-    );
+    Snack().showOtpSuccessSnackbar("Success", "Copied to clipboard: $phoneNumber");
   }
 
   // Send email
@@ -518,13 +446,7 @@ class GlobalAppBar extends StatelessWidget implements PreferredSizeWidget {
   // Copy to clipboard
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Copied to clipboard"),
-        backgroundColor: Colors.green,
-        duration: Duration(seconds: 2),
-      ),
-    );
+    Snack().showOtpSuccessSnackbar("Success", "Copied to clipboard");
   }
 
   // Error dialog

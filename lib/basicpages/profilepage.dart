@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:petzon/firebase/login.dart';
 import 'package:petzon/statemanagemnt/lang_contoller.dart';
 import 'package:petzon/utils/font_styles/fontstyle.dart';
 import 'package:petzon/utils/theme/app_colors.dart';
@@ -9,11 +11,60 @@ import 'package:petzon/utils/theme/app_padding.dart';
 import 'package:petzon/utils/theme/app_size.dart';
 import 'package:petzon/utils/widgets/globalcontainer.dart';
 import 'package:petzon/utils/widgets/othersettings.dart';
+import 'package:petzon/utils/widgets/outlinedbutton.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   ProfilePage({super.key});
 
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
   final LanguageController languageController = Get.find<LanguageController>();
+
+  String? token;
+  String? mobile;
+  String? cc;
+  String? deviceId;
+  int? userId;
+  String? name;
+  String? email;
+  String? username;
+  String? currency;
+  String? rootDomain;
+  int? newUser;
+  String? fcmToken;
+  String? geo;
+  String? country;
+
+  Future<void> readUserData() async {
+    final storage = GetStorage();
+    token = await storage.read('token');
+    mobile = await storage.read('mobile');
+    cc = await storage.read('cc');
+    deviceId = await storage.read('device_id');
+    userId = await storage.read('user_id');
+    name = await storage.read('name');
+    email = await storage.read('email');
+    username = await storage.read('username');
+    currency = await storage.read('currency');
+    rootDomain = await storage.read('root_domain');
+    newUser = await storage.read('new_user');
+    fcmToken = await storage.read('fcm_token');
+    geo = await storage.read('geo');
+    country = await storage.read('country');
+    setState(() {
+
+      print(name);
+    }); // Trigger rebuild after data is loaded
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    readUserData();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +93,7 @@ class ProfilePage extends StatelessWidget {
                 children: [
                   /// PROFILE CARD
                   Globalcontainer(
+                    isShadow: false,
                     height: AppSize.medium(context),
                     bordercolor: AppColors.secondaryColor,
                     BorderRadius: AppCurves.small(context),
@@ -68,14 +120,14 @@ class ProfilePage extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
-                                    isArabic ? "الاسم" : "Name",
+                                    name ?? (isArabic ? "الاسم" : "Name"),
                                     style: AppFontStyle.largetextstyle(
                                       context,
                                       AppColors.primaryColor,
                                     ),
                                   ),
                                   Text(
-                                    isArabic ? "الدولة" : "Country",
+                                    country ?? (isArabic ? "الدولة" : "Country"),
                                     style: AppFontStyle.smalltextstyle(
                                       context,
                                       AppColors.primaryColor,
@@ -140,9 +192,12 @@ class ProfilePage extends StatelessWidget {
                               settingname: isArabic ? "الحساب" : "Account",
                               icon: AssetImage('asset/profile/person.png'),
                             ),
-                            OtherSettings(
-                              settingname: isArabic ? "اللغة" : "Language",
-                              icon: AssetImage('asset/profile/lang.png'),
+                            GestureDetector(
+                              onTap: () => showLanguageBottomSheet(context),
+                              child: OtherSettings(
+                                settingname: isArabic ? "اللغة" : "Language",
+                                icon: AssetImage('asset/profile/lang.png'),
+                              ),
                             ),
                           ],
                         ),
@@ -165,15 +220,27 @@ class ProfilePage extends StatelessWidget {
                         ),
                         child: Column(
                           children: [
-                            OtherSettings(
-                              settingname: isArabic
-                                  ? "المواعيد"
-                                  : "Appointments",
-                              icon: AssetImage('asset/profile/calender.png'),
+                            GestureDetector(
+                              onTap: () {
+                                // Navigate to Appointments page
+                                // Get.to(() => AppointmentsPage());
+                              },
+                              child: OtherSettings(
+                                settingname: isArabic
+                                    ? "المواعيد"
+                                    : "Appointments",
+                                icon: AssetImage('asset/profile/calender.png'),
+                              ),
                             ),
-                            OtherSettings(
-                              settingname: isArabic ? "الطلبات" : "Orders",
-                              icon: AssetImage('asset/profile/order.png'),
+                            GestureDetector(
+                              onTap: () {
+                                // Navigate to Orders page
+                                // Get.to(() => OrdersPage());
+                              },
+                              child: OtherSettings(
+                                settingname: isArabic ? "الطلبات" : "Orders",
+                                icon: AssetImage('asset/profile/order.png'),
+                              ),
                             ),
                           ],
                         ),
@@ -196,20 +263,35 @@ class ProfilePage extends StatelessWidget {
                         ),
                         child: Column(
                           children: [
-                            OtherSettings(
-                              settingname: isArabic ? "الدعم" : "Support",
-                              icon: AssetImage('asset/profile/support.png'),
+                            GestureDetector(
+                              onTap: () {
+                                // Navigate to Support page
+                              },
+                              child: OtherSettings(
+                                settingname: isArabic ? "الدعم" : "Support",
+                                icon: AssetImage('asset/profile/support.png'),
+                              ),
                             ),
-                            OtherSettings(
-                              settingname: isArabic
-                                  ? "الإشعارات"
-                                  : "Notification",
-                              icon: AssetImage('asset/profile/notifction.png'),
+                            GestureDetector(
+                              onTap: () {
+                                // Navigate to Notification settings
+                              },
+                              child: OtherSettings(
+                                settingname: isArabic
+                                    ? "الإشعارات"
+                                    : "Notification",
+                                icon: AssetImage('asset/profile/notifction.png'),
+                              ),
                             ),
-                            OtherSettings(
-                              settingname: isArabic ? "الخصوصية" : "Privacy",
-                              icon: AssetImage(
-                                'asset/profile/privcypolicy.png',
+                            GestureDetector(
+                              onTap: () {
+                                // Navigate to Privacy page
+                              },
+                              child: OtherSettings(
+                                settingname: isArabic ? "الخصوصية" : "Privacy",
+                                icon: AssetImage(
+                                  'asset/profile/privcypolicy.png',
+                                ),
                               ),
                             ),
                           ],
@@ -313,7 +395,20 @@ class ProfilePage extends StatelessWidget {
                 ),
                 SizedBox(width: AppPadding.ten(context)),
                 ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () async {
+                    // Clear all user data from storage
+                    final storage = GetStorage();
+                    await storage.remove('token');
+                    await storage.remove('user_id');
+                    await storage.remove('name');
+                    await storage.remove('email');
+                    await storage.remove('username');
+                    await storage.remove('mobile');
+                    await storage.remove('country');
+                    
+                    // Navigate to login page
+                    Get.offAll(() => LoginPage());
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     shape: RoundedRectangleBorder(
@@ -341,4 +436,141 @@ class ProfilePage extends StatelessWidget {
       },
     );
   }
+
+  void showLanguageBottomSheet(BuildContext context) {
+    final controller = Get.find<LanguageController>();
+
+    Get.bottomSheet(
+      Container(
+        padding: EdgeInsets.all(AppPadding.medium(context)),
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(20),
+          ),
+        ),
+        child: Obx(() {
+          bool isArabic = controller.selectedLanguage.value == "arabic";
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              /// TITLE
+              Text(
+                isArabic ? 'اختر اللغة' : 'Select Language',
+                style: AppFontStyle.xlargetextstyle(
+                  context,
+                  AppColors.primaryColor,
+                ),
+              ),
+
+              SizedBox(height: AppPadding.huge(context)),
+
+              /// ENGLISH
+              SizedBox(
+                width: double.infinity,
+                child: GlobalOutlinedbutton(
+                  ontap: () {
+                    controller.selectLanguage("english");
+                  },
+                  bgcolor: controller.selectedLanguage.value == "english"
+                      ? AppColors.secondaryColor
+                      : AppColors.whiteColor,
+                  widget: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        'asset/imges/eng.png',
+                        height: AppSize.forty(context),
+                        width: AppSize.forty(context),
+                      ),
+                      SizedBox(width: AppPadding.ten(context)),
+                      Text(
+                        'English',
+                        style: AppFontStyle.mediumtextstyle(
+                          context,
+                          controller.selectedLanguage.value == "english"
+                              ? AppColors.whiteColor
+                              : AppColors.primaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              /// ARABIC
+              SizedBox(
+                width: double.infinity,
+                child: GlobalOutlinedbutton(
+                  ontap: () {
+                    controller.selectLanguage("arabic");
+                  },
+                  bgcolor: controller.selectedLanguage.value == "arabic"
+                      ? AppColors.secondaryColor
+                      : AppColors.whiteColor,
+                  widget: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        'asset/imges/arabic.png',
+                        height: AppSize.forty(context),
+                        width: AppSize.forty(context),
+                      ),
+                      SizedBox(width: AppPadding.ten(context)),
+                      Text(
+                        'عربي',
+                        style: AppFontStyle.mediumtextstyle(
+                          context,
+                          controller.selectedLanguage.value == "arabic"
+                              ? AppColors.whiteColor
+                              : AppColors.primaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              SizedBox(height: AppPadding.large(context)),
+
+              /// CONFIRM BUTTON
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Get.back();
+                    // Refresh the page to apply language change
+                    Get.offAll(() => ProfilePage());
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.secondaryColor,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: AppPadding.ten(context),
+                    ),
+                    child: Text(
+                      isArabic ? "تأكيد" : "Confirm",
+                      style: AppFontStyle.mediumtextstyle(
+                        context,
+                        AppColors.whiteColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        }),
+      ),
+      isScrollControlled: true,
+    );
+  }
+
+
+
 }
+

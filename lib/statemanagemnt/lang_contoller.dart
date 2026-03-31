@@ -7,3 +7,13 @@ class LanguageController extends GetxController {
     selectedLanguage.value = language;
   }
 }
+
+
+class CountryController extends GetxController {
+  var selectedCountry = "".obs;
+
+  void selectCountry(String country) {
+    selectedCountry.value = country;
+  }
+}
+
